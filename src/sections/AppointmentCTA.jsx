@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   CalendarDays,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Info,
   MapPin,
@@ -11,12 +12,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import Button from '../components/Button.jsx';
-import {
-  APPOINTMENT_CONTENT,
-  CONTACT_INFO,
-  LOCATION_CONFIG,
-  getWhatsAppUrl,
-} from '../data/demoData.js';
+import { CLINIC_INFO, buildWhatsAppUrl } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const INITIAL_FORM = {
   name: '',
@@ -25,13 +22,17 @@ const INITIAL_FORM = {
   service: '',
 };
 
-/* Section 07 – Appointment CTA (Demo Form Only — No Backend Connection) */
+/* Section 07 – Appointment CTA & Verified Google Maps Location */
 function AppointmentCTA() {
+  const { language, content } = useLanguage();
+  const { appointment, services } = content;
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submittedData, setSubmittedData] = useState(null);
-  const [whatsappNotice, setWhatsappNotice] = useState(false);
-  const whatsappUrl = getWhatsAppUrl();
+
+  const defaultWhatsappUrl = buildWhatsAppUrl(
+    CLINIC_INFO.whatsapp.defaultMessage[language]
+  );
 
   const minDate = useMemo(() => {
     const today = new Date();
@@ -52,17 +53,17 @@ function AppointmentCTA() {
   const validate = () => {
     const nextErrors = {};
     if (!formData.name.trim() || formData.name.trim().length < 2) {
-      nextErrors.name = 'Please enter a valid patient name.';
+      nextErrors.name = appointment.validation.name;
     }
     const digits = formData.phone.replace(/\D/g, '');
     if (!formData.phone.trim() || digits.length < 7) {
-      nextErrors.phone = 'Please enter a valid phone number (at least 7 digits).';
+      nextErrors.phone = appointment.validation.phone;
     }
     if (!formData.date) {
-      nextErrors.date = 'Please select a preferred date.';
+      nextErrors.date = appointment.validation.date;
     }
     if (!formData.service) {
-      nextErrors.service = 'Please choose a preferred service.';
+      nextErrors.service = appointment.validation.service;
     }
     return nextErrors;
   };
@@ -75,15 +76,28 @@ function AppointmentCTA() {
       return;
     }
 
-    const selectedService = APPOINTMENT_CONTENT.serviceOptions.find(
-      (option) => option.value === formData.service
+    const selectedService = services.items.find(
+      (option) => option.id === formData.service
     );
+    const serviceLabel = selectedService ? selectedService.title : formData.service;
+
+    const message =
+      language === 'hi'
+        ? `नमस्ते ${CLINIC_INFO.name}, मैं अपॉइंटमेंट का अनुरोध करना चाहता/चाहती हूँ।\nनाम: ${formData.name.trim()}\nफ़ोन: ${formData.phone.trim()}\nपसंदीदा तारीख: ${formData.date}\nउपचार: ${serviceLabel}`
+        : `Hello ${CLINIC_INFO.name}, I would like to request an appointment.\nName: ${formData.name.trim()}\nPhone: ${formData.phone.trim()}\nPreferred Date: ${formData.date}\nTreatment: ${serviceLabel}`;
+
+    const requestWhatsappUrl = buildWhatsAppUrl(message);
 
     setSubmittedData({
       ...formData,
-      serviceLabel: selectedService ? selectedService.label : formData.service,
+      serviceLabel,
+      whatsappUrl: requestWhatsappUrl,
     });
     setErrors({});
+
+    if (requestWhatsappUrl) {
+      window.open(requestWhatsappUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleReset = () => {
@@ -105,7 +119,7 @@ function AppointmentCTA() {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="overflow-hidden rounded-[2rem] border border-primary/12 bg-white shadow-2xl shadow-primary/8 lg:grid lg:grid-cols-12"
         >
-          {/* Left Information & WhatsApp Placeholder Column */}
+          {/* Left Verified Contact, Hours & WhatsApp Column */}
           <div className="relative flex min-w-0 flex-col justify-between bg-primary p-5 text-white sm:p-10 lg:col-span-5 lg:p-12">
             <div
               className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-accent/15 blur-3xl"
@@ -115,110 +129,145 @@ function AppointmentCTA() {
             <div className="relative">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-accent">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                {APPOINTMENT_CONTENT.eyebrow}
+                {appointment.eyebrow}
               </span>
 
-              <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.15] tracking-[-0.025em] text-white sm:text-4xl">
-                {APPOINTMENT_CONTENT.heading}
+              <h2 className="mt-4 font-display text-[clamp(1.65rem,3.6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-white">
+                {appointment.heading}
               </h2>
 
               <p className="mt-4 text-[15px] leading-relaxed text-white/80">
-                {APPOINTMENT_CONTENT.description}
+                {appointment.description}
               </p>
 
-              <div className="mt-7 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/12 p-4 text-sm text-white/90">
+              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/12 p-4 text-sm text-white/90">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <p className="leading-relaxed">{APPOINTMENT_CONTENT.demoNotice}</p>
+                <p className="leading-relaxed">{appointment.notice}</p>
+              </div>
+
+              <div className="mt-6 space-y-2 rounded-2xl border border-white/12 bg-white/6 p-4 text-sm">
+                <div className="flex items-center gap-2 font-semibold text-accent">
+                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {appointment.hoursHeading}
+                </div>
+                <p className="font-medium text-white">
+                  {CLINIC_INFO.hours.days[language]}
+                </p>
+                <p className="text-xs text-white/80">
+                  {appointment.morningLabel}: {CLINIC_INFO.hours.morning}
+                </p>
+                <p className="text-xs text-white/80">
+                  {appointment.eveningLabel}: {CLINIC_INFO.hours.evening}
+                </p>
+                <p className="text-xs text-white/65">
+                  {CLINIC_INFO.hours.sunday[language]}
+                </p>
               </div>
             </div>
 
-            <div className="relative mt-9 space-y-4 border-t border-white/15 pt-7">
-              <div className="flex items-center gap-3 text-sm text-white/80">
-                <Phone className="h-4 w-4 text-accent" aria-hidden="true" />
-                <span>{CONTACT_INFO.phonePlaceholder}</span>
+            <div className="relative mt-8 space-y-4 border-t border-white/15 pt-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/60">
+                  {appointment.callHeading}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white">
+                  <a
+                    href={CLINIC_INFO.phones.primaryHref}
+                    className="inline-flex items-center gap-2 font-medium transition-colors hover:text-accent"
+                  >
+                    <Phone className="h-4 w-4 text-accent" aria-hidden="true" />
+                    {CLINIC_INFO.phones.primary}
+                  </a>
+                  <a
+                    href={CLINIC_INFO.phones.secondaryHref}
+                    className="inline-flex items-center gap-2 font-medium transition-colors hover:text-accent"
+                  >
+                    <Phone className="h-4 w-4 text-accent" aria-hidden="true" />
+                    {CLINIC_INFO.phones.secondary}
+                  </a>
+                </div>
               </div>
 
-              <div>
-                {whatsappUrl ? (
+              {defaultWhatsappUrl && (
+                <div>
                   <Button
-                    href={whatsappUrl}
+                    href={defaultWhatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="accent"
                     className="w-full sm:w-auto"
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {APPOINTMENT_CONTENT.whatsapp.label}
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {appointment.whatsappButton}
                   </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="accent"
-                    onClick={() => setWhatsappNotice((prev) => !prev)}
-                    className="w-full sm:w-auto"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {APPOINTMENT_CONTENT.whatsapp.label}
-                  </Button>
-                )}
-                <p className="mt-2 text-xs text-white/65">
-                  {APPOINTMENT_CONTENT.whatsapp.note}
-                </p>
-                {!whatsappUrl && whatsappNotice && (
-                  <p
-                    className="mt-2.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs leading-relaxed text-white/90"
-                    role="status"
-                  >
-                    {APPOINTMENT_CONTENT.whatsapp.clickNotice}
+                  <p className="mt-2 text-xs text-white/65">
+                    {appointment.whatsappHelper}
                   </p>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Right Demo Appointment Form Column */}
+          {/* Right Appointment Request Form Column */}
           <div className="min-w-0 p-5 sm:p-10 lg:col-span-7 lg:p-12">
             {submittedData ? (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex h-full flex-col justify-center rounded-2xl border border-accent/30 bg-background p-7 text-center sm:p-9"
+                className="flex h-full flex-col justify-center rounded-2xl border border-accent/30 bg-background p-6 text-center sm:p-9"
               >
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/20 text-primary">
                   <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                 </div>
 
                 <h3 className="mt-5 font-display text-2xl font-semibold text-primary">
-                  {APPOINTMENT_CONTENT.successTitle}
+                  {appointment.successTitle}
                 </h3>
 
                 <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-text/75">
-                  {APPOINTMENT_CONTENT.successMessage}
+                  {appointment.successMessage}
                 </p>
 
-                <dl className="mx-auto mt-6 grid w-full max-w-md grid-cols-1 gap-2 rounded-2xl border border-primary/10 bg-white p-4 text-left text-sm sm:grid-cols-2">
+                <dl className="mx-auto mt-6 grid w-full max-w-md grid-cols-1 gap-3 rounded-2xl border border-primary/10 bg-white p-4 text-left text-sm sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-text/55">Patient Name</dt>
+                    <dt className="text-xs text-text/55">{appointment.summaryLabels.name}</dt>
                     <dd className="font-medium text-primary">{submittedData.name}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-text/55">Phone Number</dt>
+                    <dt className="text-xs text-text/55">{appointment.summaryLabels.phone}</dt>
                     <dd className="font-medium text-primary">{submittedData.phone}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-text/55">Preferred Date</dt>
+                    <dt className="text-xs text-text/55">{appointment.summaryLabels.date}</dt>
                     <dd className="font-medium text-primary">{submittedData.date}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-text/55">Preferred Service</dt>
+                    <dt className="text-xs text-text/55">{appointment.summaryLabels.service}</dt>
                     <dd className="font-medium text-primary">{submittedData.serviceLabel}</dd>
                   </div>
                 </dl>
 
-                <div className="mt-7">
-                  <Button type="button" variant="secondary" onClick={handleReset}>
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Test Another Request
+                <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  {submittedData.whatsappUrl && (
+                    <Button
+                      href={submittedData.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="accent"
+                      className="w-full sm:w-auto"
+                    >
+                      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      {appointment.sendAgainLabel}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleReset}
+                    className="w-full sm:w-auto"
+                  >
+                    <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {appointment.resetLabel}
                   </Button>
                 </div>
               </motion.div>
@@ -226,10 +275,10 @@ function AppointmentCTA() {
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/10 pb-4">
                   <h3 className="font-display text-xl font-semibold text-primary">
-                    Demo Appointment Form
+                    {appointment.formHeading}
                   </h3>
                   <span className="rounded-full bg-accent/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-primary">
-                    No Real Booking
+                    {appointment.formBadge}
                   </span>
                 </div>
 
@@ -239,7 +288,7 @@ function AppointmentCTA() {
                       htmlFor="patient-name"
                       className="block text-sm font-medium text-primary"
                     >
-                      {APPOINTMENT_CONTENT.fields.name.label}
+                      {appointment.fields.name.label}
                     </label>
                     <input
                       id="patient-name"
@@ -247,7 +296,7 @@ function AppointmentCTA() {
                       type="text"
                       value={formData.name}
                       onChange={handleChange}
-                      placeholder={APPOINTMENT_CONTENT.fields.name.placeholder}
+                      placeholder={appointment.fields.name.placeholder}
                       aria-invalid={Boolean(errors.name)}
                       className={[
                         inputBaseClass,
@@ -268,7 +317,7 @@ function AppointmentCTA() {
                       htmlFor="patient-phone"
                       className="block text-sm font-medium text-primary"
                     >
-                      {APPOINTMENT_CONTENT.fields.phone.label}
+                      {appointment.fields.phone.label}
                     </label>
                     <input
                       id="patient-phone"
@@ -276,7 +325,7 @@ function AppointmentCTA() {
                       type="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder={APPOINTMENT_CONTENT.fields.phone.placeholder}
+                      placeholder={appointment.fields.phone.placeholder}
                       aria-invalid={Boolean(errors.phone)}
                       className={[
                         inputBaseClass,
@@ -299,7 +348,7 @@ function AppointmentCTA() {
                       htmlFor="preferred-date"
                       className="block text-sm font-medium text-primary"
                     >
-                      {APPOINTMENT_CONTENT.fields.date.label}
+                      {appointment.fields.date.label}
                     </label>
                     <input
                       id="preferred-date"
@@ -328,7 +377,7 @@ function AppointmentCTA() {
                       htmlFor="preferred-service"
                       className="block text-sm font-medium text-primary"
                     >
-                      {APPOINTMENT_CONTENT.fields.service.label}
+                      {appointment.fields.service.label}
                     </label>
                     <select
                       id="preferred-service"
@@ -344,11 +393,11 @@ function AppointmentCTA() {
                       ].join(' ')}
                     >
                       <option value="">
-                        {APPOINTMENT_CONTENT.fields.service.placeholder}
+                        {appointment.fields.service.placeholder}
                       </option>
-                      {APPOINTMENT_CONTENT.serviceOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
+                      {services.items.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.title}
                         </option>
                       ))}
                     </select>
@@ -362,20 +411,20 @@ function AppointmentCTA() {
 
                 <div className="pt-2">
                   <Button type="submit" size="lg" className="w-full">
-                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                    {APPOINTMENT_CONTENT.submitLabel}
+                    <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {appointment.submitLabel}
                   </Button>
                 </div>
 
                 <p className="text-center text-xs text-text/55">
-                  Demo preview: submitting validates your entries locally and does not book a real appointment.
+                  {appointment.formFootNote}
                 </p>
               </form>
             )}
           </div>
         </motion.div>
 
-        {/* Google Maps Demo Location Preview */}
+        {/* Verified Google Maps Location Card (Preserves Mobile Edge-to-Edge Sizing) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -390,26 +439,23 @@ function AppointmentCTA() {
               </span>
               <div className="min-w-0">
                 <h3 className="font-display text-base font-semibold text-primary sm:text-lg">
-                  {LOCATION_CONFIG.heading}
+                  {appointment.map.heading}
                 </h3>
-                <p className="text-sm font-medium text-text/80">
-                  {LOCATION_CONFIG.name}
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-text/60">
-                  {LOCATION_CONFIG.demoNotice}
+                <p className="mt-0.5 text-sm leading-relaxed text-text/80">
+                  {CLINIC_INFO.address.full}
                 </p>
               </div>
             </div>
 
             <Button
-              href={LOCATION_CONFIG.directionsUrl}
+              href={CLINIC_INFO.maps.directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               variant="secondary"
               size="sm"
               className="w-full shrink-0 whitespace-nowrap sm:w-auto sm:self-center"
             >
-              {LOCATION_CONFIG.directionsLabel}
+              {appointment.map.directionsLabel}
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Button>
           </div>
@@ -417,8 +463,8 @@ function AppointmentCTA() {
           <div className="relative w-full overflow-hidden border-t border-primary/10 bg-white sm:mt-5 sm:rounded-2xl sm:border">
             <div className="relative h-[300px] w-full sm:h-[340px] lg:h-[360px]">
               <iframe
-                title={`Google Maps preview showing ${LOCATION_CONFIG.name}`}
-                src={LOCATION_CONFIG.embedUrl}
+                title={appointment.map.iframeTitle}
+                src={CLINIC_INFO.maps.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="block h-full w-full border-0"

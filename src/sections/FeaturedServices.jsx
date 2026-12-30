@@ -2,55 +2,73 @@ import { motion } from 'framer-motion';
 import {
   AlignCenter,
   ArrowUpRight,
+  Baby,
   Droplets,
+  Grid2x2,
+  HeartPulse,
   Layers,
   ShieldCheck,
   Smile,
   Sparkles,
+  Stethoscope,
 } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading.jsx';
-import { SERVICES_CONTENT } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const ICON_MAP = {
-  Sparkles,
-  Layers,
-  ShieldCheck,
-  AlignCenter,
+  Stethoscope,
   Droplets,
+  ShieldCheck,
+  HeartPulse,
+  Layers,
+  AlignCenter,
+  Sparkles,
+  Grid2x2,
   Smile,
+  Baby,
 };
 
-/* Section 02 – Featured Services */
+/* Section 02 – Featured Services (10 Official Dental Treatments) */
 function FeaturedServices() {
+  const { content } = useLanguage();
+  const { services } = content;
+
   return (
     <section id="services" className="bg-white py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow={SERVICES_CONTENT.eyebrow}
-          heading={SERVICES_CONTENT.heading}
-          description={SERVICES_CONTENT.description}
+          eyebrow={services.eyebrow}
+          heading={services.heading}
+          description={services.description}
         />
 
         <p className="mt-4 text-center text-xs font-medium text-text/55">
-          {SERVICES_CONTENT.demoNote}
+          {services.tempMediaNote}
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-7">
-          {SERVICES_CONTENT.items.map((service, index) => {
+          {services.items.map((service, index) => {
             const Icon = ICON_MAP[service.icon] || Sparkles;
+            const centerLastCard =
+              services.items.length === 10 && index === 9 ? 'lg:col-start-2' : '';
 
             return (
               <motion.article
                 key={service.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.12 }}
                 transition={{
                   duration: 0.45,
-                  delay: (index % 3) * 0.08,
+                  delay: (index % 3) * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-background/45 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-white hover:shadow-xl hover:shadow-primary/8"
+                className={[
+                  'group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-background/45 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-white hover:shadow-xl hover:shadow-primary/8',
+                  centerLastCard,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-primary/5">
                   <img
@@ -68,14 +86,14 @@ function FeaturedServices() {
                     </div>
                     <a
                       href="#appointment"
-                      aria-label={`Request demo inquiry for ${service.title}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/10 text-primary/60 transition-all duration-200 hover:border-accent hover:bg-accent/10 hover:text-primary"
+                      aria-label={`${services.inquiryAriaPrefix} ${service.title}`}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/10 text-primary/60 transition-all duration-200 hover:border-accent hover:bg-accent/10 hover:text-primary"
                     >
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>
 
-                  <h3 className="mt-5 font-display text-xl font-semibold tracking-[-0.015em] text-primary">
+                  <h3 className="mt-5 font-display text-lg font-semibold tracking-[-0.015em] text-primary sm:text-xl">
                     {service.title}
                   </h3>
 

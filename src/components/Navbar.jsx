@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarDays, Menu, X } from 'lucide-react';
 import Button from './Button.jsx';
-import { NAV_LINKS, SITE_META } from '../data/demoData.js';
+import { CLINIC_INFO } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function BrandMark() {
   return (
@@ -33,7 +34,45 @@ function BrandMark() {
   );
 }
 
+function LanguageSwitch({ language, setLanguage, label }) {
+  return (
+    <div
+      className="inline-flex shrink-0 items-center rounded-full border border-primary/15 bg-white p-0.5 shadow-2xs"
+      role="group"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        onClick={() => setLanguage('en')}
+        aria-pressed={language === 'en'}
+        className={[
+          'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+          language === 'en'
+            ? 'bg-primary text-white'
+            : 'text-text/70 hover:text-primary',
+        ].join(' ')}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        onClick={() => setLanguage('hi')}
+        aria-pressed={language === 'hi'}
+        className={[
+          'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+          language === 'hi'
+            ? 'bg-primary text-white'
+            : 'text-text/70 hover:text-primary',
+        ].join(' ')}
+      >
+        हिंदी
+      </button>
+    </div>
+  );
+}
+
 function Navbar() {
+  const { language, setLanguage, content } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState('#home');
@@ -48,7 +87,7 @@ function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((link) => link.href.replace('#', ''));
+    const sectionIds = content.nav.links.map((link) => link.href.replace('#', ''));
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -68,7 +107,7 @@ function Navbar() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [content.nav.links]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -98,32 +137,32 @@ function Navbar() {
           : 'border-b border-transparent bg-background/85 backdrop-blur-sm',
       ].join(' ')}
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6 lg:px-8">
         <a
           href="#home"
           className="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:gap-3"
-          aria-label={`${SITE_META.clinicName} — Home`}
+          aria-label={`${CLINIC_INFO.name} — Home`}
         >
           <BrandMark />
-          <div className="flex flex-col leading-tight">
-            <span className="font-display text-lg font-semibold tracking-[-0.02em] text-primary">
-              {SITE_META.shortName}
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate font-display text-base font-semibold tracking-[-0.02em] text-primary sm:text-lg">
+              {CLINIC_INFO.shortName}
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-text/60">
-              {SITE_META.subtitle}
+            <span className="truncate text-[10px] font-medium uppercase tracking-[0.12em] text-text/60 sm:text-[11px]">
+              {CLINIC_INFO.subtitle}
             </span>
           </div>
         </a>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-          {NAV_LINKS.map((link) => {
+          {content.nav.links.map((link) => {
             const isActive = activeHref === link.href;
             return (
               <a
                 key={link.href}
                 href={link.href}
                 className={[
-                  'relative whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
+                  'relative whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 xl:px-4',
                   isActive
                     ? 'bg-primary/8 text-primary'
                     : 'text-text/75 hover:bg-primary/5 hover:text-primary',
@@ -135,23 +174,35 @@ function Navbar() {
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+          <LanguageSwitch
+            language={language}
+            setLanguage={setLanguage}
+            label={content.languageToggleLabel}
+          />
           <Button href="#appointment" size="sm" className="whitespace-nowrap">
             <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Book Appointment
+            {content.nav.bookCta}
           </Button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-white text-primary transition-colors hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:hidden"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav-drawer"
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <LanguageSwitch
+            language={language}
+            setLanguage={setLanguage}
+            label={content.languageToggleLabel}
+          />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-white text-primary transition-colors hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            aria-label={menuOpen ? content.nav.closeMenu : content.nav.openMenu}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -166,7 +217,7 @@ function Navbar() {
             aria-label="Mobile navigation"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-              {NAV_LINKS.map((link) => {
+              {content.nav.links.map((link) => {
                 const isActive = activeHref === link.href;
                 return (
                   <a
@@ -190,8 +241,8 @@ function Navbar() {
                   onClick={handleNavClick}
                   className="w-full"
                 >
-                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                  Book Appointment
+                  <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {content.nav.bookCta}
                 </Button>
               </div>
             </div>

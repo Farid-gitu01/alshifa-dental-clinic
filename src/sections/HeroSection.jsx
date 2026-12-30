@@ -10,11 +10,14 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import Button from '../components/Button.jsx';
-import { HERO_CONTENT, SITE_META } from '../data/demoData.js';
+import { CLINIC_INFO } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 /* Section 01 – Hero */
 function HeroSection() {
+  const { content } = useLanguage();
   const [swiperInstance, setSwiperInstance] = useState(null);
+  const { hero } = content;
 
   return (
     <section
@@ -42,41 +45,41 @@ function HeroSection() {
           >
             <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-accent/35 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary shadow-xs sm:px-4 sm:py-1.5 sm:text-xs">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent sm:h-2 sm:w-2" aria-hidden="true" />
-              {HERO_CONTENT.eyebrow}
+              {hero.eyebrow}
             </span>
 
             <p className="mt-5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary/70 sm:text-sm">
-              {SITE_META.clinicName}
+              {CLINIC_INFO.name}
             </p>
 
             <h1 className="mt-2 font-display text-[clamp(1.95rem,5.2vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-primary">
-              {HERO_CONTENT.headlineStart}{' '}
-              <span className="text-accent">{HERO_CONTENT.headlineHighlight}</span>{' '}
-              {HERO_CONTENT.headlineEnd}
+              {hero.headlineStart}{' '}
+              <span className="text-accent">{hero.headlineHighlight}</span>
+              {hero.headlineEnd ? ` ${hero.headlineEnd}` : ''}
             </h1>
 
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-text/75 sm:mt-5 sm:text-[17px]">
-              {HERO_CONTENT.description}
+              {hero.description}
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
-              <Button href={HERO_CONTENT.primaryCta.href} size="lg" className="w-full sm:w-auto">
+              <Button href={hero.primaryCta.href} size="lg" className="w-full sm:w-auto">
                 <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {HERO_CONTENT.primaryCta.label}
+                {hero.primaryCta.label}
               </Button>
               <Button
-                href={HERO_CONTENT.secondaryCta.href}
+                href={hero.secondaryCta.href}
                 variant="secondary"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                {HERO_CONTENT.secondaryCta.label}
+                {hero.secondaryCta.label}
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Button>
             </div>
 
             <ul className="mt-9 flex flex-col gap-2.5 border-t border-primary/10 pt-6 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2.5">
-              {HERO_CONTENT.pillars.map((pillar) => (
+              {hero.pillars.map((pillar) => (
                 <li
                   key={pillar}
                   className="inline-flex items-center gap-2 text-sm font-medium text-text/80"
@@ -114,7 +117,7 @@ function HeroSection() {
                   onSwiper={setSwiperInstance}
                   className="hero-swiper aspect-[5/4] w-full sm:aspect-[4/3]"
                 >
-                  {HERO_CONTENT.slides.map((slide, index) => (
+                  {hero.slides.map((slide, index) => (
                     <SwiperSlide key={slide.id} className="relative overflow-hidden">
                       <img
                         src={slide.image}
@@ -158,9 +161,9 @@ function HeroSection() {
                   </button>
                 </div>
 
-                {/* Unobtrusive Demo Visual Tag */}
+                {/* Temporary Illustrative Visual Tag */}
                 <span className="pointer-events-none absolute right-2.5 top-2.5 z-10 rounded-full bg-primary/70 px-2.5 py-0.5 text-[10px] font-medium text-white/95 backdrop-blur-md sm:right-4 sm:top-4 sm:px-3 sm:py-1 sm:text-[11px]">
-                  Illustrative Demo Visual
+                  {hero.visualBadge}
                 </span>
               </div>
             </div>

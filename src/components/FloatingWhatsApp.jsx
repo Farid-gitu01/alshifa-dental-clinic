@@ -1,4 +1,5 @@
-import { WHATSAPP_CONFIG, getWhatsAppUrl } from '../data/demoData.js';
+import { CLINIC_INFO, buildWhatsAppUrl } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function WhatsAppIcon({ className }) {
   return (
@@ -13,51 +14,31 @@ function WhatsAppIcon({ className }) {
   );
 }
 
-/* Floating WhatsApp Contact Button — reads config from src/data/demoData.js */
+/* Floating WhatsApp Contact Button — uses verified number from src/data/demoData.js */
 function FloatingWhatsApp() {
-  const whatsappUrl = getWhatsAppUrl();
-  const isEnabled = Boolean(whatsappUrl);
+  const { language, content } = useLanguage();
+  const whatsappUrl = buildWhatsAppUrl(CLINIC_INFO.whatsapp.defaultMessage[language]);
 
-  const buttonClasses =
-    'flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition-all duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:h-14 sm:w-14';
+  if (!whatsappUrl) return null;
 
   return (
     <div className="group fixed bottom-4 right-4 z-40 flex items-center gap-3 sm:bottom-6 sm:right-6">
-      {/* Desktop Tooltip */}
       <span
-        className="pointer-events-none hidden translate-x-1 whitespace-nowrap rounded-lg bg-text px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100 sm:inline-flex sm:flex-col sm:items-end"
+        className="pointer-events-none hidden translate-x-1 whitespace-nowrap rounded-lg bg-text px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-md transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100 sm:inline-block"
         aria-hidden="true"
       >
-        <span>{WHATSAPP_CONFIG.tooltipText}</span>
-        {!isEnabled && (
-          <span className="text-[10px] font-normal text-white/75">
-            Demo — number not set
-          </span>
-        )}
+        {content.floatingWhatsapp.tooltipText}
       </span>
 
-      {isEnabled ? (
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat with us on WhatsApp"
-          className={`${buttonClasses} hover:scale-105 active:scale-95`}
-        >
-          <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
-        </a>
-      ) : (
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          aria-label={WHATSAPP_CONFIG.unavailableLabel}
-          title={WHATSAPP_CONFIG.unavailableNotice}
-          className={`${buttonClasses} cursor-not-allowed opacity-90`}
-        >
-          <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
-        </button>
-      )}
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={content.floatingWhatsapp.ariaLabel}
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition-all duration-200 ease-out hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:h-14 sm:w-14"
+      >
+        <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
+      </a>
     </div>
   );
 }

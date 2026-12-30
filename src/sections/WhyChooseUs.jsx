@@ -1,24 +1,27 @@
 import { motion } from 'framer-motion';
 import {
   Armchair,
-  Cpu,
+  Clock,
   HeartHandshake,
   Shield,
-  Stethoscope,
+  Tag,
 } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading.jsx';
-import { WHY_CHOOSE_CONTENT } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const ICON_MAP = {
-  Cpu,
   HeartHandshake,
+  Tag,
   Armchair,
   Shield,
-  Stethoscope,
+  Clock,
 };
 
 /* Section 03 – Why Choose Us */
 function WhyChooseUs() {
+  const { content } = useLanguage();
+  const { whyChoose } = content;
+
   return (
     <section
       id="why-choose-us"
@@ -36,15 +39,15 @@ function WhyChooseUs() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow={WHY_CHOOSE_CONTENT.eyebrow}
-          heading={WHY_CHOOSE_CONTENT.heading}
-          description={WHY_CHOOSE_CONTENT.description}
+          eyebrow={whyChoose.eyebrow}
+          heading={whyChoose.heading}
+          description={whyChoose.description}
           tone="dark"
         />
 
         {/* Balanced 5-item grid: 3 columns top row, 2 wider columns bottom row on lg */}
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-6 lg:gap-6">
-          {WHY_CHOOSE_CONTENT.items.map((item, index) => {
+          {whyChoose.items.map((item, index) => {
             const Icon = ICON_MAP[item.icon] || Shield;
             const spanClass =
               index < 3 ? 'lg:col-span-2' : 'lg:col-span-3';

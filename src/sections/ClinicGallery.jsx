@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Expand, X } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading.jsx';
-import { GALLERY_CONTENT } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
-/* Section 06 – Clinic Gallery Preview (Illustrative Demo Visuals) */
+/* Section 06 – Clinic Gallery Preview (Temporary Illustrative Visuals) */
 function ClinicGallery() {
+  const { content } = useLanguage();
+  const { gallery } = content;
   const [selectedItem, setSelectedItem] = useState(null);
 
   useEffect(() => {
@@ -21,13 +23,13 @@ function ClinicGallery() {
     <section id="gallery" className="bg-background py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow={GALLERY_CONTENT.eyebrow}
-          heading={GALLERY_CONTENT.heading}
-          description={GALLERY_CONTENT.description}
+          eyebrow={gallery.eyebrow}
+          heading={gallery.heading}
+          description={gallery.description}
         />
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-12">
-          {GALLERY_CONTENT.items.map((item, index) => {
+          {gallery.items.map((item, index) => {
             let layoutClasses = 'lg:col-span-6 aspect-[4/3]';
             if (index === 0) layoutClasses = 'sm:col-span-2 lg:col-span-7 lg:row-span-2 aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[420px]';
             if (index === 1 || index === 2) layoutClasses = 'lg:col-span-5 aspect-[4/3]';
@@ -49,7 +51,7 @@ function ClinicGallery() {
                   'group relative min-w-0 overflow-hidden rounded-3xl border border-white bg-primary/5 text-left shadow-md shadow-primary/6 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer',
                   layoutClasses,
                 ].join(' ')}
-                aria-label={`Preview ${item.title}`}
+                aria-label={item.title}
               >
                 <img
                   src={item.image}
@@ -68,7 +70,7 @@ function ClinicGallery() {
                 </span>
 
                 <span className="absolute left-3 top-3 rounded-full bg-primary/65 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-white/95 backdrop-blur-md sm:left-4 sm:top-4 sm:px-3 sm:py-1 sm:text-[10px]">
-                  {GALLERY_CONTENT.demoTag}
+                  {gallery.demoTag}
                 </span>
 
                 <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
@@ -113,7 +115,7 @@ function ClinicGallery() {
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                aria-label="Close gallery preview"
+                aria-label={gallery.closeLabel}
                 className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-primary shadow-md backdrop-blur-sm transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -130,7 +132,7 @@ function ClinicGallery() {
               <div className="flex flex-col gap-1 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">
-                    {selectedItem.category} · {GALLERY_CONTENT.demoTag}
+                    {selectedItem.category} · {gallery.demoTag}
                   </p>
                   <h3 className="mt-1 font-display text-xl font-semibold text-primary">
                     {selectedItem.title}

@@ -1,68 +1,6 @@
-import { useState } from 'react';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
-import { CONTACT_INFO, FOOTER_CONTENT, SITE_META } from '../data/demoData.js';
-
-function InstagramIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
-
-function FacebookIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  );
-}
-
-function LinkedinIcon({ className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-      <rect width="4" height="12" x="2" y="9" />
-      <circle cx="4" cy="4" r="2" />
-    </svg>
-  );
-}
-
-const SOCIAL_ICON_MAP = {
-  Instagram: InstagramIcon,
-  Facebook: FacebookIcon,
-  Linkedin: LinkedinIcon,
-  Mail,
-};
+import { Clock, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { CLINIC_INFO, buildWhatsAppUrl } from '../data/demoData.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function FooterBrandMark() {
   return (
@@ -93,19 +31,16 @@ function FooterBrandMark() {
   );
 }
 
-/* Section 08 – Footer (All details are temporary placeholders from demoData.js) */
+/* Section 08 – Footer (Verified details from src/data/demoData.js) */
 function Footer() {
-  const [socialNotice, setSocialNotice] = useState('');
-
-  const handlePlaceholderSocial = (label) => {
-    setSocialNotice(`${label} — link will be connected with verified clinic profile.`);
-  };
+  const { language, content } = useLanguage();
+  const whatsappUrl = buildWhatsAppUrl(CLINIC_INFO.whatsapp.defaultMessage[language]);
 
   return (
     <footer id="footer" className="bg-primary text-white">
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 sm:pb-12 sm:pt-16 lg:px-8 lg:pt-20">
         <div className="grid gap-10 md:grid-cols-2 md:gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Clinic Brand & Temporary Description */}
+          {/* Clinic Brand & Description */}
           <div className="min-w-0 md:col-span-2 lg:col-span-4">
             <a
               href="#home"
@@ -114,53 +49,50 @@ function Footer() {
               <FooterBrandMark />
               <div className="flex flex-col leading-tight">
                 <span className="font-display text-lg font-semibold tracking-[-0.02em] text-white">
-                  {SITE_META.clinicName}
+                  {CLINIC_INFO.name}
                 </span>
                 <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-accent">
-                  Demo Preview
+                  Gaibi Nagar, Bhiwandi
                 </span>
               </div>
             </a>
 
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
-              {FOOTER_CONTENT.description}
+              {content.footer.description}
             </p>
 
-            <div className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-white/60">
-                {FOOTER_CONTENT.socialHeading}
-              </p>
-              <div className="mt-3 flex items-center gap-2.5">
-                {FOOTER_CONTENT.socials.map((item) => {
-                  const Icon = SOCIAL_ICON_MAP[item.icon] || Mail;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handlePlaceholderSocial(item.label)}
-                      aria-label={item.label}
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/85 transition-colors hover:border-accent/60 hover:bg-accent/15 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
-              {socialNotice && (
-                <p className="mt-2.5 text-xs text-accent" role="status">
-                  {socialNotice}
-                </p>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-accent hover:text-text"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {content.footer.whatsappLabel}
+                </a>
               )}
+              <a
+                href={CLINIC_INFO.maps.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                {content.footer.directionsLabel}
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
           {/* Navigation Links to All 8 Sections */}
           <div className="min-w-0 lg:col-span-4">
             <h3 className="text-sm font-semibold uppercase tracking-[0.1em] text-accent">
-              {FOOTER_CONTENT.sectionLinksHeading}
+              {content.footer.sectionLinksHeading}
             </h3>
             <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-              {FOOTER_CONTENT.sectionLinks.map((link) => (
+              {content.footer.sectionLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
@@ -173,35 +105,65 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Placeholder Contact Details & Address */}
+          {/* Verified Contact Details, Address & Opening Hours */}
           <div className="min-w-0 lg:col-span-4">
             <h3 className="text-sm font-semibold uppercase tracking-[0.1em] text-accent">
-              {FOOTER_CONTENT.contactHeading}
+              {content.footer.contactHeading}
             </h3>
             <ul className="mt-5 space-y-3.5 text-sm text-white/80">
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span className="min-w-0 break-words">{CONTACT_INFO.addressPlaceholder}</span>
+                <a
+                  href={CLINIC_INFO.maps.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 break-words leading-relaxed transition-colors hover:text-white"
+                >
+                  {CLINIC_INFO.address.full}
+                </a>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span className="min-w-0 break-words">{CONTACT_INFO.phonePlaceholder}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span className="min-w-0 break-all">{CONTACT_INFO.emailPlaceholder}</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={CLINIC_INFO.phones.primaryHref}
+                    className="transition-colors hover:text-white"
+                  >
+                    {CLINIC_INFO.phones.primary}
+                  </a>
+                  <span className="text-white/35" aria-hidden="true">•</span>
+                  <a
+                    href={CLINIC_INFO.phones.secondaryHref}
+                    className="transition-colors hover:text-white"
+                  >
+                    {CLINIC_INFO.phones.secondary}
+                  </a>
+                </div>
               </li>
               <li className="flex items-start gap-3">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span className="min-w-0 break-words">{CONTACT_INFO.hoursPlaceholder}</span>
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium text-white">
+                    {CLINIC_INFO.hours.days[language]}
+                  </p>
+                  <p className="text-xs text-white/75">
+                    {content.footer.morningLabel}: {CLINIC_INFO.hours.morning}
+                  </p>
+                  <p className="text-xs text-white/75">
+                    {content.footer.eveningLabel}: {CLINIC_INFO.hours.evening}
+                  </p>
+                  <p className="text-xs text-white/60">
+                    {CLINIC_INFO.hours.sunday[language]}
+                  </p>
+                </div>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>{FOOTER_CONTENT.copyright}</p>
-          <p className="text-white/55">Temporary demo data stored in src/data/demoData.js</p>
+          <p>{content.footer.copyright}</p>
+          <p className="text-white/55">{content.footer.mediaNote}</p>
         </div>
       </div>
     </footer>
